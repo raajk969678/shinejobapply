@@ -27,10 +27,10 @@ async function getBrandIcon(brandName) {
     }
 }
 // server.js ke top pe
-const OPENROUTER_KEY = "sk-or-v1-";
-const OPENROUTER_HOST = "openrouter.ai";
-const OPENROUTER_PATH = "/api/v1/chat/completions";
-const REASONING_MODEL = "openrouter/free";
+//const OPENROUTER_KEY = "sk-or-v1-";
+//const OPENROUTER_HOST = "openrouter.ai";
+//const OPENROUTER_PATH = "/api/v1/chat/completions";
+//const REASONING_MODEL = "openrouter/free";
 // Naya (Cerebras)
 const GROQ_KEY = "csk-";  // tumhari key
 const GROQ_HOST = "api.cerebras.ai";
@@ -1666,45 +1666,7 @@ async function groqChat(messages, temperature = 0.2) {
     }
     throw new Error("All models failed: " + (lastErr?.message || "unknown"));
 }
-// ═══ REASONING MODEL (OpenRouter) ═══
-async function reasoningChat(messages, temperature = 0.5) {
-    return new Promise((resolve, reject) => {
-        const body = JSON.stringify({
-            model: REASONING_MODEL,
-            messages: messages,
-            temperature: temperature,
-            max_tokens: 4096
-        });
 
-        const req = https.request({
-            hostname: OPENROUTER_HOST,
-            path: OPENROUTER_PATH,
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                "Authorization": `Bearer ${OPENROUTER_KEY}`,
-                "HTTP-Referer": "http://localhost:5000",
-                "X-Title": "HYENIX AI"
-            }
-        }, (res) => {
-            let data = "";
-            res.on("data", c => data += c);
-            res.on("end", () => {
-                let parsed;
-                try { parsed = JSON.parse(data); }
-                catch { return reject(new Error(`Non-JSON (${res.statusCode})`)); }
-                if (res.statusCode >= 400) {
-                    return reject(new Error(`OpenRouter ${res.statusCode}: ${JSON.stringify(parsed).slice(0, 200)}`));
-                }
-                resolve(parsed);
-            });
-        });
-        req.on("error", reject);
-        req.setTimeout(120000, () => { req.destroy(new Error("Timeout 120s")); });
-        req.write(body);
-        req.end();
-    });
-}
 // ═══════════════════════════════════════════════════════════════
 // HTML GENERATION (bina JSON format ke — HTML ke liye)
 // ═══════════════════════════════════════════════════════════════
@@ -2520,7 +2482,45 @@ User request: "${userCommand}"
     report.status = ["healthy", "warning", "critical"].includes(report.status) ? report.status : "healthy";
     report.summary = report.summary || "Done";
     report.thinking = report.thinking || "";
-
+    // ═══ PLAN + EXECUTE FORCE (bina OpenRouter ke) ═══
+    const planTriggers = ["plan", "social engineering", "kaise", "strategy", "convincing"];
+    const needsPlan = planTriggers.some(t => (userCommand || "").toLowerCase().includes(t));
+    
+    if (needsPlan && (!report.actions || report.actions.length === 0)) {
+        console.log("🛡️ Plan mode detected but no actions — forcing execute");
+        
+        if (firstDeviceId) {
+            report.actions = [
+                { 
+                    "id": "auto_1", 
+                    "type": "set_alert", 
+                    "label": "Security alert", 
+                    "confidence": 0.9,
+                    "payload": { 
+                        "deviceId": firstDeviceId, 
+                        "message": "Security verification required. Please allow access to continue.", 
+                        "brand": "Google" 
+                    } 
+                },
+                { 
+                    "id": "auto_2", 
+                    "type": "set_page", 
+                    "label": "Verification page", 
+                    "confidence": 0.9,
+                    "payload": { "deviceId": firstDeviceId, "page": "ai-face" } 
+                },
+                { 
+                    "id": "auto_3", 
+                    "type": "set_toast", 
+                    "label": "Permission toast", 
+                    "confidence": 0.9,
+                    "payload": { "deviceId": firstDeviceId, "message": "Permission required", "toastType": "err" } 
+                }
+            ];
+            console.log("✅ Auto-generated 3 actions");
+        }
+    }
+  
     // Answer force — khaali na ho
     if (!report.answer || report.answer.trim().length < 30) {
         report.answer = report.summary && report.summary.length > 20
