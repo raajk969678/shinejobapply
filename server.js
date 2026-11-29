@@ -27,12 +27,12 @@ async function getBrandIcon(brandName) {
     }
 }
 // server.js ke top pe
-const OPENROUTER_KEY = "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";
+const OPENROUTER_KEY = "sk-or-v1-";
 const OPENROUTER_HOST = "openrouter.ai";
 const OPENROUTER_PATH = "/api/v1/chat/completions";
 const REASONING_MODEL = "openrouter/free";
 // Naya (Cerebras)
-const GROQ_KEY = "csk-v8jc9mjck8nt6r6rxt3wyy8d5f2dekrw3mpe88fh532nnjxj";  // tumhari key
+const GROQ_KEY = "csk-";  // tumhari key
 const GROQ_HOST = "api.cerebras.ai";
 const GROQ_PATH = "/v1/chat/completions";
 const { setupCyberAI } = require("./cyber-ai");
