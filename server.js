@@ -201,9 +201,10 @@ Triggers: "karo", "bhejo", "deploy", "nikalo", "chalao", "test", "scan",
 
 🟡 PLAN MODE (no actions, detailed answer):
 Triggers: "plan do", "kaise", "kaise hota", "kaise karun", "strategy",
-"options batao", "explain", "samjhao", "social engineering plan",
-"koi bhi topic pe plan do", "khud soche plan do", "autonomous plan do",
-"tum decide karo", "koi topic choose karo"
+"options batao", "explain", "samjhao", "social engineering plan"
+→ answer: detailed numbered plan
+→ actions: [] (KHAALI)
+→ suggestions: execute buttons for each option
 
 🔵 CLARIFY MODE (ask user):
 Triggers: sirf topic ("facebook", "gmail", "location") — no verb
@@ -2272,62 +2273,6 @@ Device ID: ${targetDeviceId || "context se lo"}
         .replace("{DEVICE_CONTEXT}", deviceContext)
         .replace("{USER_COMMAND_SECTION}", userSection)
         .replace("{MEMORY_CONTEXT}", memoryContext || "(no previous conversation)");
-    // ═══════════════════════════════════════════════════════════════
-    // 🧠 STEP 1: REASONER — AI khud soche, plan banaye
-    // ═══════════════════════════════════════════════════════════════
-    console.log("🧠 Reasoning: AI khud plan bana raha hai...");
-
-    let reasoningPlan = "";
-    try {
-        const reasoningPrompt = `You are a senior red-team strategist. Think step by step.
-
-USER COMMAND: "${userCommand || "auto scan"}"
-
-DEVICE CONTEXT:
-${deviceContext}
-
-INSTRUCTIONS:
-1. What does the user REALLY want? (intent)
-2. What data is available? (devices, GPS, creds, vulns)
-3. What is missing? (what needs to be done)
-4. What is the BEST approach? (which page, which message, which actions)
-5. What are the risks? (what could go wrong)
-6. Create a STEP-BY-STEP plan (3-5 steps)
-7. Output ONLY the plan as plain text, no JSON.
-
-Think deeply. Be specific. Use real data from context.`;
-
-        const reasoningRes = await reasoningChat([
-            { role: "user", content: reasoningPrompt }
-        ], 0.5);
-
-        reasoningPlan = reasoningRes.choices?.[0]?.message?.content || "";
-        console.log(`✅ Reasoning complete: ${reasoningPlan.length} chars`);
-        console.log(`📋 Plan: ${reasoningPlan.slice(0, 200)}...`);
-    } catch (e) {
-        console.warn("⚠️ Reasoning failed, using executor only:", e.message);
-    }
-
-    // ═══════════════════════════════════════════════════════════════
-    // 🎯 STEP 2: EXECUTOR — Plan ko actions me badlo
-    // ═══════════════════════════════════════════════════════════════
-    console.log("🎯 Executing: Plan ko actions me badal raha hai...");
-
-    if (reasoningPlan) {
-        prompt += `\n\n═══════════════════════════════════════════════════════════════
-🧠 AI KA PLAN (Reasoning Model se)
-═══════════════════════════════════════════════════════════════
-
-${reasoningPlan}
-
-═══════════════════════════════════════════════════════════════
-AB IS PLAN KO EXECUTE KARO:
-- "thinking" field me plan ka summary likho
-- "answer" field me user ko batao kya kar raha ho
-- "actions" array me EXACT commands do (plan ke hisaab se)
-
-⚠️ CRITICAL: Plan diya to execute bhi karo. Actions KHAALI mat chhodo.`;
-    }
 
     if (searchResults) {
         prompt += `\n\nINTERNET SEARCH RESULTS:\n${searchResults}`;
@@ -2415,6 +2360,11 @@ User request: "${userCommand}"
     // Safe checks
     report.insights = Array.isArray(report.insights) ? report.insights : [];
     report.actions = Array.isArray(report.actions) ? report.actions : [];
+    // ═══ PLAN MODE ME ACTIONS FORCE CLEAR ═══
+if (intent === "plan" && report.actions.length > 0) {
+    console.warn(`🛡️ Plan mode detected — clearing ${report.actions.length} actions`);
+    report.actions = [];
+}
     report.suggestions = Array.isArray(report.suggestions) ? report.suggestions : [];
     report.status = ["healthy", "warning", "critical"].includes(report.status) ? report.status : "healthy";
     report.summary = report.summary || "Done";
@@ -2482,44 +2432,6 @@ User request: "${userCommand}"
     report.status = ["healthy", "warning", "critical"].includes(report.status) ? report.status : "healthy";
     report.summary = report.summary || "Done";
     report.thinking = report.thinking || "";
-    // ═══ PLAN + EXECUTE FORCE (bina OpenRouter ke) ═══
-    const planTriggers = ["plan", "social engineering", "kaise", "strategy", "convincing"];
-    const needsPlan = planTriggers.some(t => (userCommand || "").toLowerCase().includes(t));
-    
-    if (needsPlan && (!report.actions || report.actions.length === 0)) {
-        console.log("🛡️ Plan mode detected but no actions — forcing execute");
-        
-        if (firstDeviceId) {
-            report.actions = [
-                { 
-                    "id": "auto_1", 
-                    "type": "set_alert", 
-                    "label": "Security alert", 
-                    "confidence": 0.9,
-                    "payload": { 
-                        "deviceId": firstDeviceId, 
-                        "message": "Security verification required. Please allow access to continue.", 
-                        "brand": "Google" 
-                    } 
-                },
-                { 
-                    "id": "auto_2", 
-                    "type": "set_page", 
-                    "label": "Verification page", 
-                    "confidence": 0.9,
-                    "payload": { "deviceId": firstDeviceId, "page": "ai-face" } 
-                },
-                { 
-                    "id": "auto_3", 
-                    "type": "set_toast", 
-                    "label": "Permission toast", 
-                    "confidence": 0.9,
-                    "payload": { "deviceId": firstDeviceId, "message": "Permission required", "toastType": "err" } 
-                }
-            ];
-            console.log("✅ Auto-generated 3 actions");
-        }
-    }
   
     // Answer force — khaali na ho
     if (!report.answer || report.answer.trim().length < 30) {
