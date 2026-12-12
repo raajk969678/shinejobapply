@@ -33,8 +33,8 @@ async function getBrandIcon(brandName) {
 //const REASONING_MODEL = "openrouter/free";
 // Naya (Cerebras)
 // ═══ WHATSAPP CONFIG ═══
-const WHAPI_TOKEN = "mzHx7SobRl5NE1rUVUpR0poXmLcPyp8y";  
-const GROQ_KEY = "csk-v8jc9mjck8nt6r6rxt3wyy8d5f2dekrw3mpe88fh532nnjxj";  
+const WHAPI_TOKEN = "";  
+const GROQ_KEY = "csk-";  
 const GROQ_HOST = "api.cerebras.ai";
 const GROQ_PATH = "/v1/chat/completions";
 const { setupCyberAI } = require("./cyber-ai");
