@@ -79,31 +79,7 @@ Language rule: User Hinglish → reply Hinglish. User English → reply English.
 
 ═══════════════════════════════════════════════════════════════
 FIREBASE STRUCTURE (data paths)
-═══════════════════════════════════════════════════════════════
-/devices/{id}                    → name, browser, os, ip, battery, screen, timezone, browserVersion, deletedAt
-/online_devices/{id}             → status, lastSeen
-/admin_commands/{id}/iframe      → active, page|custom_url, timestamp
-/admin_commands/{id}/alert       → message, brand, url, icon, active
-/admin_commands/{id}/custom_toast→ message, type, active
-/admin_commands/{id}/modal_v2    → message, title, brand, url, icon, okText, cancelText, trackId, active
-/admin_commands/{id}/redirect    → ⚠️ NEVER USE
-/admin_commands/{id}/clipboard   → text, active
-/admin_commands/{id}/notification→ title, message, icon, active
-/admin_commands/{id}/vibrate     → active
-/admin_commands/{id}/game_verify → active
-/gps_locations/{id}/current      → latitude, longitude, accuracy, timestamp
-/geo_locations/{id}/current      → city, region, country, isp
-/hardware_info/{id}/current/hardware → gpu, gpuVendor, hardwareConcurrency, deviceMemory
-/clipboard_data/{id}/{entryId}   → text, action, timestamp
-/stolen_credentials/{id}/{credId}→ email, password, stage, gps, timestamp, userAgent
-/keylogs/{id}/{sessionId}        → keystrokes[], url, sessionStart
-/captured_data/{id}/face_scan/{ts} → photo(base64 100-500KB), type
-/device_history/{id}/{sessionId} → browser, os, ip, battery, status
-/device_visits/{id}              → count, lastVisit, firstVisit
-/se_events/{id}/{trackId}        → initiated, modal_shown, modal_ok_clicked, modal_cancel_clicked
-/vulnerability_history/{id}      → latest scan: browser, version, cves[], totalFound, validCount, ts
-/uploaded_files/{id}/{fileId}    → name, size, mimeType, data, folder, timestamp
-/screen_captures/{id}/{capId}    → image(base64), timestamp
+
 
 ⚠️ PHOTOS: base64 100-500KB hai. AI ko MAT bhejo — sirf count + latest timestamp. Frontend fetch karega.
 
