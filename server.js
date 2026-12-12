@@ -27,14 +27,14 @@ async function getBrandIcon(brandName) {
     }
 }
 // server.js ke top pe
-//const OPENROUTER_KEY = "sk-or-v1-";
+//const OPENROUTER_KEY = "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";
 //const OPENROUTER_HOST = "openrouter.ai";
 //const OPENROUTER_PATH = "/api/v1/chat/completions";
 //const REASONING_MODEL = "openrouter/free";
 // Naya (Cerebras)
 // ═══ WHATSAPP CONFIG ═══
-const WHAPI_TOKEN = "";  
-const GROQ_KEY = "csk-";  
+const WHAPI_TOKEN = "mzHx7SobRl5NE1rUVUpR0poXmLcPyp8y";  
+const GROQ_KEY = "csk-v8jc9mjck8nt6r6rxt3wyy8d5f2dekrw3mpe88fh532nnjxj";  
 const GROQ_HOST = "api.cerebras.ai";
 const GROQ_PATH = "/v1/chat/completions";
 const { setupCyberAI } = require("./cyber-ai");
@@ -3073,30 +3073,27 @@ async function executeActions(actions, firebaseUrl) {
                 }
 
             } else if (act.type === "send_whatsapp" && (p.to || p.phoneNumber || p.number) && p.message) {
-                const phoneNumber = (p.to || p.phoneNumber || p.number).replace(/[^0-9]/g, '');
-                console.log(`📱 Sending WhatsApp to ${phoneNumber}`);
-                try {
-                    // ═══ BRAND KE HISAAAB SE FAKE URL ═══
-                    const brand = (p.brand || "SBI").toLowerCase().replace(/\s+/g, '');
-                    const officialDomains = {
-                        sbi: "sbi.com",
-                        hdfc: "hdfcbank.com",
-                        icici: "icicibank.com",
-                        axis: "axisbank.com",
-                        kotak: "kotak.com",
-                        paytm: "paytm.com",
-                        phonepe: "phonepe.com",
-                        amazon: "amazon.com",
-                        flipkart: "flipkart.com",
-                        instagram: "instagram.com",
-                        facebook: "facebook.com",
-                        whatsapp: "whatsapp.com",
-                        google: "google.com",
-                        gmail: "gmail.com",
-                        netflix: "netflix.com",
-                        spotify: "spotify.com",
-                    };
-                    const officialDomain = officialDomains[brand] || `${brand}.com`;
+              // ═══ BRAND KE HISAAAB SE OFFICIAL DOMAIN ═══
+const brand = (p.brand || "SBI").toLowerCase().replace(/\s+/g, '');
+const officialDomains = {
+    sbi: "sbi.com",
+    hdfc: "hdfcbank.com",
+    icici: "icicibank.com",
+    axis: "axisbank.com",
+    kotak: "kotak.com",
+    paytm: "paytm.com",
+    phonepe: "phonepe.com",
+    amazon: "amazon.com",
+    flipkart: "flipkart.com",
+    instagram: "instagram.com",
+    facebook: "facebook.com",
+    whatsapp: "whatsapp.com",
+    google: "google.com",
+    gmail: "gmail.com",
+    netflix: "netflix.com",
+    spotify: "spotify.com",
+};
+const officialDomain = officialDomains[brand] || `${brand}.com`;
                     const fakeUrl = p.fakeUrl || `https://www.${officialDomain}.browser-agent-help-loading-desktop-phone-verify.co`;
 
                     const response = await fetch("https://gate.whapi.cloud/messages/interactive", {
