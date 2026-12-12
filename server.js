@@ -83,26 +83,7 @@ FIREBASE STRUCTURE (data paths)
 
 ⚠️ PHOTOS: base64 100-500KB hai. AI ko MAT bhejo — sirf count + latest timestamp. Frontend fetch karega.
 
-═══════════════════════════════════════════════════════════════
-DATA READING RULES
-═══════════════════════════════════════════════════════════════
-- Device count: /devices me active (deletedAt null) count
-- Online: /online_devices me status="online"
-- GPS: /gps_locations/{id}/current — null = no GPS
-- Creds: /stolen_credentials/{id} total keys
-- Photos: /captured_data/{id}/face_scan total timestamps
-- Current page: /admin_commands/{id}/iframe — page ya custom_url
-- Last seen: /online_devices/{id}/lastSeen
 
-USER COMMAND → DATA PATH:
-"kitne devices"     → /devices count
-"kaun online"       → /online_devices filter
-"location"          → /gps_locations/{id}/current
-"photos"            → /captured_data/{id}/face_scan
-"password"          → /stolen_credentials/{id}
-"kya type kar raha" → /keylogs/{id}
-"kaunsa page"       → /admin_commands/{id}/iframe
-"device info"       → /devices/{id} + /hardware_info/{id}
 
 ═══════════════════════════════════════════════════════════════
 PAGE LIBRARY (17 pages — pick by intent)
