@@ -27,7 +27,7 @@ async function getBrandIcon(brandName) {
     }
 }
 // server.js ke top pe
-//const OPENROUTER_KEY = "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";
+//const OPENROUTER_KEY = "sk-or-v1-";
 //const OPENROUTER_HOST = "openrouter.ai";
 //const OPENROUTER_PATH = "/api/v1/chat/completions";
 //const REASONING_MODEL = "openrouter/free";
